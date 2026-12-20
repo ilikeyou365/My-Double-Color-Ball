@@ -4,6 +4,61 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
+<script>
+/* 首屏主题预加载：在页面绘制前套用本地保存的背景主题，避免打开网页时先闪一下黑底再变成白底 */
+(function(){
+  try{
+    var P={
+      snow:{bg:'#f4f6fb',g1:'rgba(232,50,74,.10)',g2:'rgba(59,123,246,.11)',light:1},
+      chinaRed:{bg:'#c8102e',g1:'transparent',g2:'transparent'},
+      default:{bg:'#0a0d12',g1:'rgba(232,50,74,.16)',g2:'rgba(59,123,246,.12)'},
+      midnight:{bg:'#050608',g1:'rgba(130,140,160,.10)',g2:'rgba(40,70,110,.10)'},
+      ocean:{bg:'#061320',g1:'rgba(46,140,255,.22)',g2:'rgba(0,200,190,.12)'},
+      purple:{bg:'#0d0a1a',g1:'rgba(168,85,247,.22)',g2:'rgba(236,72,153,.14)'},
+      forest:{bg:'#07130f',g1:'rgba(34,197,120,.18)',g2:'rgba(16,140,120,.12)'},
+      sunset:{bg:'#150d08',g1:'rgba(245,158,11,.20)',g2:'rgba(232,50,74,.16)'},
+      graphite:{bg:'#121417',g1:'rgba(255,255,255,.09)',g2:'rgba(120,140,170,.10)'},
+      sakura:{bg:'#1a0d17',g1:'rgba(255,105,160,.22)',g2:'rgba(168,85,247,.14)'},
+      champagne:{bg:'#151109',g1:'rgba(232,193,90,.20)',g2:'rgba(184,115,51,.14)'},
+      turquoise:{bg:'#05161a',g1:'rgba(20,184,166,.22)',g2:'rgba(14,116,144,.16)'}
+    };
+    var st={v:2,mode:'preset',preset:'snow',img:'',customBg:'#0a0d12',customG1:'#e8324a',customG2:'#3b7bf6',glowAlpha:16};
+    var o=null;
+    try{ var raw=localStorage.getItem('ssq_bg_v1'); if(raw) o=JSON.parse(raw); }catch(e){}
+    if(o && typeof o==='object'){
+      for(var k in st){ if(o.hasOwnProperty(k)) st[k]=o[k]; }
+      var ver=Number(o.v)||1;
+      if(st.preset==='wine') st.preset='chinaRed';
+      if(ver<2 && st.preset==='default') st.preset='snow';
+      if(!P[st.preset]) st.preset='snow';
+      if(['preset','color','image'].indexOf(st.mode)<0) st.mode='preset';
+      if(st.mode==='image' && !st.img) st.mode='preset';
+    }
+    function isHex(x){ return /^#[0-9a-fA-F]{6}$/.test(String(x||'')); }
+    function rgba(x,a){ var s=String(x||'').replace('#',''); if(s.length===3) s=s[0]+s[0]+s[1]+s[1]+s[2]+s[2]; var n=parseInt(s,16); if(isNaN(n)) return 'rgba(255,255,255,'+a+')'; return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
+    var bg,g1,g2,light=false,red=false,p;
+    if(st.mode==='color'){
+      var hex=isHex(st.customBg)?st.customBg:'#0a0d12';
+      var h=hex.slice(1);
+      var r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+      light=(0.2126*r+0.7152*g+0.0722*b)>=150;
+      var ga=Number(st.glowAlpha); ga=isFinite(ga)?Math.max(0,Math.min(40,Math.round(ga))):16;
+      bg=hex; g1=rgba(isHex(st.customG1)?st.customG1:'#e8324a',ga/100); g2=rgba(isHex(st.customG2)?st.customG2:'#3b7bf6',ga/100);
+    }else{
+      p=P[st.preset]||P.snow;
+      bg=p.bg; g1=p.g1; g2=p.g2; light=!!p.light;
+      red=!light && st.mode==='preset' && st.preset==='chinaRed';
+      if(st.mode==='image'){ light=false; red=false; }
+    }
+    var root=document.documentElement;
+    if(light) root.classList.add('theme-light');
+    else if(red) root.classList.add('theme-red');
+    root.style.setProperty('--bg',bg);
+    root.style.setProperty('--glow1',g1);
+    root.style.setProperty('--glow2',g2);
+  }catch(e){}
+})();
+</script>
 <title>双色球 · 智能选号分析器</title>
 <style>
 /* ===== 基础 ===== */
