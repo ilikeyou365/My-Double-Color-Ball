@@ -1179,7 +1179,7 @@ html.theme-red .logo .b{box-shadow:0 3px 10px rgba(0,0,0,.3),0 0 0 2px rgba(255,
   <section id="view-bg" class="view">
     <div class="bg-wrap">
       <div class="chart-card">
-        <div class="card-head"><h3>背景设置</h3><span id="bgStateTag">默认深空</span></div>
+        <div class="card-head"><h3>背景设置</h3><span id="bgStateTag">晨雪白</span></div>
         <p class="hint" style="margin:0 0 14px">可选择预设主题，或上传一张本地图片作为窗口背景；设置立即生效并自动保存在这台电脑的浏览器里，不影响开奖数据。</p>
         <div class="bg-label">预设背景</div>
         <div class="bg-presets" id="bgPresets"></div>
@@ -6410,9 +6410,9 @@ function switchView(v){
 /* ==================== 背景设置 ==================== */
 const BG_KEY = 'ssq_bg_v1';
 const BG_PRESETS = {
-  default:  { name: '默认深空', bg: '#0a0d12', g1: 'rgba(232,50,74,.16)',  g2: 'rgba(59,123,246,.12)' },
   snow:     { name: '晨雪白',   bg: '#f4f6fb', g1: 'rgba(232,50,74,.10)',  g2: 'rgba(59,123,246,.11)', light: true },
   chinaRed: { name: '中国红',   bg: '#c8102e', g1: 'transparent',          g2: 'transparent' },
+  default:  { name: '默认深空', bg: '#0a0d12', g1: 'rgba(232,50,74,.16)',  g2: 'rgba(59,123,246,.12)' },
   midnight: { name: '极夜黑',   bg: '#050608', g1: 'rgba(130,140,160,.10)', g2: 'rgba(40,70,110,.10)' },
   ocean:    { name: '深海蓝',   bg: '#061320', g1: 'rgba(46,140,255,.22)', g2: 'rgba(0,200,190,.12)' },
   purple:   { name: '星云紫',   bg: '#0d0a1a', g1: 'rgba(168,85,247,.22)', g2: 'rgba(236,72,153,.14)' },
@@ -6423,7 +6423,7 @@ const BG_PRESETS = {
   champagne:{ name: '香槟金',   bg: '#151109', g1: 'rgba(232,193,90,.20)',  g2: 'rgba(184,115,51,.14)' },
   turquoise:{ name: '松石青',   bg: '#05161a', g1: 'rgba(20,184,166,.22)',  g2: 'rgba(14,116,144,.16)' }
 };
-const BG_DEF = { mode: 'preset', preset: 'default', img: '', imgName: '', dim: 55, blur: 0, fit: 'cover',
+const BG_DEF = { v: 2, mode: 'preset', preset: 'snow', img: '', imgName: '', dim: 55, blur: 0, fit: 'cover',
   customBg: '#0a0d12', customG1: '#e8324a', customG2: '#3b7bf6', glowAlpha: 16 };
 let bgState = loadBgState();
 
@@ -6435,8 +6435,11 @@ function loadBgState(){
       const o = JSON.parse(raw);
       if (o && typeof o === 'object'){
         const st = Object.assign({}, def, o);
+        const oldVer = Number(o.v) || 1;
         if (st.preset === 'wine') st.preset = 'chinaRed';   // 旧版「酒红」已改为「中国红」
-        if (!BG_PRESETS[st.preset]) st.preset = 'default';
+        if (oldVer < 2 && st.preset === 'default') st.preset = 'snow';   // 新版默认背景由「默认深空」改为「晨雪白」
+        st.v = 2;
+        if (!BG_PRESETS[st.preset]) st.preset = 'snow';
         if (['preset', 'color', 'image'].indexOf(st.mode) < 0) st.mode = 'preset';
         if (st.mode === 'image' && !st.img) st.mode = 'preset';
         st.dim = Math.max(0, Math.min(90, Number(st.dim) || 0));
